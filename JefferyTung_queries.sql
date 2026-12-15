@@ -66,12 +66,7 @@ FROM run AS r
 WHERE NOT EXISTS (SELECT * FROM encounter AS e
     WHERE e.run_id = r.run_id AND e.location_id = 'ROUTE_111' AND e.catch_result = 'Caught');
 
--- 3. Transactions
--- autocommit is on by default, so START TRANSACTION groups the statements together
--- all of these use run 14 (still in progress, last beat Winona)
 
--- T1. run 14 beats the Lilycove rival. the battle and the party have to
--- go in together, a battle with no party (or a party with no battle) makes no sense
 SELECT * FROM boss_battle WHERE run_id = 14;
 
 START TRANSACTION;
@@ -85,14 +80,13 @@ INSERT INTO battle_party (run_id, boss_no, location_id, level_in_battle) VALUES
     (14, 12, 'FIERY_PATH', 34);
 COMMIT;
 
--- battle 12 is there now with its 4 pokemon
+
 SELECT bb.boss_no, bb.result, bp.location_id, bp.level_in_battle
 FROM boss_battle AS bb
 JOIN battle_party AS bp ON bp.run_id = bb.run_id AND bp.boss_no = bb.boss_no
 WHERE bb.run_id = 14 AND bb.boss_no = 12;
 
--- T2. Diana (Koffing from Fiery Path) dies to a trainer. recording the death and
--- widowing her marriage is one unit of work, either both happen or neither does
+
 SELECT m.marriage_id, m.status, e.nickname, e.death_cause
 FROM marriage AS m
 JOIN encounter AS e ON e.run_id = m.run_id AND e.location_id = m.partner_2_location_id
@@ -108,27 +102,23 @@ SET status = 'Widowed'
 WHERE marriage_id = 66;
 COMMIT;
 
--- marriage 66 is widowed now and Diana has a death
+
 SELECT m.marriage_id, m.status, e.nickname, e.death_cause
 FROM marriage AS m
 JOIN encounter AS e ON e.run_id = m.run_id AND e.location_id = m.partner_2_location_id
 WHERE m.marriage_id = 66;
 
--- T3. trying to remarry Javier (Diana's widowed partner) to Danielle.
--- widowed pokemon cant remarry, so this gets rolled back
+
 START TRANSACTION;
 INSERT INTO marriage (run_id, partner_1_location_id, partner_2_location_id, wedding_date)
 VALUES (14, 'ROUTE_117', 'ROUTE_114', '2026-12-03 21:30:00');
 
--- this session can see the new marriage before its committed
+
 SELECT * FROM marriage WHERE run_id = 14;
 
 ROLLBACK;
 
--- after the rollback its gone, only the 4 original marriages are left
 SELECT * FROM marriage WHERE run_id = 14;
 
--- 4. Constraint check (this one should error)
--- 'Postgame' isnt an allowed boss_role so chk_boss_role rejects it
 INSERT INTO boss (boss_no, boss_name, boss_role, badge_no, location_id, ace_level)
 VALUES (21, 'Steven', 'Postgame', NULL, 'EVER_GRANDE_CITY', 78);
