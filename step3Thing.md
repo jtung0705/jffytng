@@ -15,13 +15,14 @@ There are two weak entities which are Encounter and Boss Battle. As an encounter
 
 To map the 1:N relationships I took the key of the “one” entity and put it into the “many” entity as a foreign key. For instance a boss can only be battled in one location so Boss has a location_id. A species has one main type so Species has a type_1_name. Most of the foreign keys came from this.
 
-Evolution line was a little difficult to work out because species refers to itself. The evolution_line_id is just the id of the base form. So for example a split evolution or first evolution pokemon would point to it's base form. Think Shedinja/Ninjask and Nincada all being from Nincada even though Nincade evolves into Shedinja and Ninjask.
+Evolution line was a little difficult to work out because species refers to itself. The evolution_line_id is just the id of the base form. So for example a split evolution or first evolution pokemon would point to it's base form.
+A example would be the Pokemon Nincada. It has two possible evolutions named Shedinja and Ninjask and is also different that it is possible to have two seperate pokemon entities evolve from one. All three would point to the same base form of Nincada.
 
 Marriage was the relationship that I had to think about the most. As a marriage is always two Pokemon I chose to just have two columns for the two pokemon instead of making a new table.
 
 M:N Relationships
 
-All of the M:N relationships were turned into their own tables. Available At was changed to Availability as a location can have multiple species and a species can be in multiple locations. Party was changed to Battle Party as a boss battle has multiple Pokemon and a Pokemon can battle multiple bosses.
+All of the M:N relationships were turned into their own tables. Available At was changed to Availability as a location can have multiple species and a species can be in multiple locations, as well as breeding enabling a location met at anywhere. Party was changed to Battle Party as a boss battle has multiple Pokemon and a Pokemon can battle multiple bosses.
 
 I didn’t make columns for badges earned or death count as they could be obtained by a query 
 
@@ -42,17 +43,15 @@ I didn’t make columns for badges earned or death count as they could be obtain
 
 #### 3. Normalization
 
-Well actually most of the normalization was done during design time but here is the result.
 
 **1NF**: One value per cell. No array of types in a single field. Two fields for the two types. And for the two members of a marriage (Pokemon).
 
 **2NF**: Relevant mainly for composite primary keys of two or three fields. The fields such as nickname and gender in Encounter require both the run and the location. The level in Battle Party requires the combination of run, boss and Pokemon. There are no additional fields in Availability.
 
-**3NF**: No transitive dependencies. Initially I wanted to store the species name and types in the Encounter table which would lead to duplicate data entry. So now Encounter stores the species id and refers to Species table for details. Similarly Boss Battle only contains the boss id and the name and level are stored in Boss table. Also there is a separate table for Types to avoid repeated entry of “Water” and misspelling it somewhere.
+**3NF**: No transitive dependencies. Initially, I was thinking to store the species name and types in the Encounter table which would lead to duplicate data entry. However, encounter currently stores the species id and refers to Species table for details. Similarly Boss Battle only contains the boss id and the name and level are stored in Boss table. Also there is a separate table for Types to avoid repeated entry of “Water” and misspelling it somewhere.
 
 #### 4. Integrity Constraints
 
-The foreign keys for game related entities are set to cascade delete so that you cannot delete a route which has encounters associated with it.
 
 There are some constraints which cannot be expressed as regular constraint because they refer to another table. E.g. checking that pokemon’s level is below boss’s level cap. These are marked as trigger as these will be implemented as triggers in MySQL.
 

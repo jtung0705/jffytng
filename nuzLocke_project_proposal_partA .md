@@ -81,7 +81,7 @@ This database is used to store information about each run and how it ended. The 
 | 33 | marriages can be either Married or Widowed. Should One of the members die the marriage status switches to widowed. |
 | 34 | only married pokemon can participate in boss battles. Both members must be present in the party. |
 | 35 | gym leaders must be battled in badge order i.e. 1 to 8. |
-| 36 | elite Four can only be battled once all 8 badges are obtained. They are battled in their fixed order followed by the champ. |
+| 36 | the Elite Four can only be battled once all 8 badges are obtained. They are battled in their fixed order followed by the champion. |
 | 37 | per run each Boss Battle can happen at most once. |
 | 38 | the final boss is the champ. After the credits the game is finished and nothing is saved afterwards. |
 | 39 | in case a run has been Wiped it must save the location. If the wipe occurred during a Boss Battle this information about the boss is also saved. Otherwise no information is saved. |
@@ -102,25 +102,26 @@ This database is used to store information about each run and how it ended. The 
 
 | attribute | domain |
 |-------------|----------------------------------------------------------------|
-| location_id (pk) | text. Only contains capitals, numbers and underscores. Length 3 to 20. Must be unique. E.g. 'route_2', 'granite_cave' etc. |
+| location_id (pk) | text. Only contains capitals, numbers and underscores. Length 3 to 20. Must be unique. Think  'route_2', 'granite_cave' etc. |
 | location_name | text. Must be unique |
-| location_type | either 'route', 'town', 'city', 'cave', 'water', 'building', 'other' |
+| location_type | either 'route', 'town', 'city', 'cave', 'water', 'building', 'other', 'divewater' |
 
 #### 2. Type entity
 
 | attribute | domain |
 |-----------|--------|
 | type_name (pk) | text. This was separated into its own table so that i don't have to write out the types many times. |
+<!-- something something too much water -->
 
 #### 3. Species entity
 
 | attribute | domain |
 |---------------------|-------------------------------------------------------------------------------------------|
-| species_id (pk) | integer. Between 1 and 386. The pokedex number |
+| species_id (pk) | integer. Between 1 and 386. The pokedex number. For the sake of the game, most of the encounters will be #252 and above. |
 | species_name | text. Between 1 and 10 characters. Must be unique regardless of case |
 | type_1_name (fk) | text. Reference to type_name in type table. Primary type for each Species |
 | type_2_name (fk) | text. Reference to type_name in type table. Secondary type for each Species |
-| evolution_line_id (fk) | integer. Reference to species_id in Species table. Uses the id of the first pokemon in an evolution line which isn't necessarily the smallest id. E.g. Azurill (#298) is the first pokemon in its evolution line although Marill is #183. |
+| evolution_line_id (fk) | integer. Reference to species_id in Species table. Uses the id of the first pokemon in an evolution line which isn't necessarily the smallest id. Ex: Azurill (#298) is the first pokemon in its evolution line although Marill is #183. |
 | evolution_stage | integer. From 1 to 3 |
 | is_legendary | boolean. Default value is false |
 
@@ -129,7 +130,8 @@ This database is used to store information about each run and how it ended. The 
 |---|---|
 | location_id (pk, fk) | text. This refers to location_id in location table. |
 | species_id (pk, fk) | Whole number. This refers to species_id in species table. |
-| method (pk) | text. Possible values are 'Grass', 'cave', 'surfing', 'old rod', 'good rod', 'super rod', 'rock smash', 'Gift', 'Trade', 'static' |
+| method (pk) | text. Possible values are 'Grass', 'cave', 'surfing', 'old rod', 'good rod', 'super rod', 'rock smash', 'mystery gift', 'Trade', 'static' |
+<!-- do i need trade or static? nuzlockes are solo i feel like ts makes it so difficult -->
 
 #### 5. Boss entity
 | attribute | Domain |
@@ -225,6 +227,7 @@ NOTE: there are two Relationships from TYPE to SPECIES. The first One (primary_t
 | Content editor | person responsible for adding and updating the game Data | can insert/update locations, types, SPECIES and bosses. Cannot delete items that have been used by a RUN. |
 | Data analyst | person responsible for analyzing difficulty of game and longest living mons | can read each table |
 
+<!-- think like serebii or some shit -->
 ### 9. Data population
 
 All the Data related to the game such as locations, types, SPECIES, LOCATION of SPECIES and bosses will be populated using actual Data from Pokemon Emerald. Similarly, runs, catches, marriages, BOSS fights and parties will also be populated. There will be minimum of 15 rows for each table.
@@ -235,3 +238,4 @@ All the Data related to the game such as locations, types, SPECIES, LOCATION of 
 ### step ii. Entity-relationship diagrams
 
 ![Crow's Foot ER diagram](<CROW FEET - mermaid.png>)
+<!-- need do the other one soon bruh -->
