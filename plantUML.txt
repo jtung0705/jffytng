@@ -1,0 +1,129 @@
+@startchen
+
+entity LOCATION {
+  location_id : STRING <<key>>
+  location_name : STRING
+  location_type : ENUM
+}
+
+entity TYPE {
+  type_name : STRING <<key>>
+}
+
+entity SPECIES {
+  species_id : INTEGER <<key>>
+  species_name : STRING
+  evolution_stage : INTEGER
+  is_legendary : BOOLEAN
+}
+
+entity BOSS {
+  boss_no : INTEGER <<key>>
+  boss_name : STRING
+  boss_role : STRING
+  badge_no : INTEGER
+  ace_level : INTEGER
+}
+
+entity RUN {
+  run_id : INTEGER <<key>>
+  start_time : DATETIME
+  end_time : DATETIME
+  outcome : ENUM
+  death_count : INTEGER <<derived>>
+  badges_earned : INTEGER <<derived>>
+}
+
+entity ENCOUNTER <<weak>> {
+  catch_result : ENUM
+  nickname : STRING
+  gender : ENUM
+  level_met : INTEGER
+  death_cause : ENUM
+  died_at : DATETIME
+}
+
+entity MARRIAGE {
+  marriage_id : INTEGER <<key>>
+  wedding_date : DATETIME
+  status : ENUM
+}
+
+entity BOSS_BATTLE <<weak>> {
+  fought_at : DATETIME
+  result : ENUM
+}
+
+relationship PRIMARY_TYPE {
+}
+relationship SECONDARY_TYPE {
+}
+relationship AVAILABLE_AT {
+  method : STRING
+}
+relationship IN_LINE {
+}
+relationship HELD_AT {
+}
+relationship RECORDS <<identifying>> {
+}
+relationship AT <<identifying>> {
+}
+relationship CAUGHT_AS {
+}
+relationship CURRENTLY {
+}
+relationship MARRIED_IN {
+}
+relationship HAS_MARRIAGE {
+}
+relationship FIGHTS <<identifying>> {
+}
+relationship AGAINST <<identifying>> {
+}
+relationship IN_PARTY {
+  level_in_battle : INTEGER
+}
+relationship DIED_IN {
+}
+relationship WIPED_AT {
+}
+relationship WIPED_BY {
+}
+
+PRIMARY_TYPE -1- TYPE
+PRIMARY_TYPE =N= SPECIES
+SECONDARY_TYPE -1- TYPE
+SECONDARY_TYPE -N- SPECIES
+AVAILABLE_AT -M- LOCATION
+AVAILABLE_AT -N- SPECIES
+IN_LINE -1- SPECIES
+IN_LINE =N= SPECIES
+HELD_AT -1- LOCATION
+HELD_AT =N= BOSS
+RECORDS -1- RUN
+RECORDS =N= ENCOUNTER
+AT -1- LOCATION
+AT =N= ENCOUNTER
+CAUGHT_AS -1- SPECIES
+CAUGHT_AS =N= ENCOUNTER
+CURRENTLY -1- SPECIES
+CURRENTLY -N- ENCOUNTER
+MARRIED_IN =1= MARRIAGE
+MARRIED_IN -N- ENCOUNTER
+HAS_MARRIAGE -1- RUN
+HAS_MARRIAGE =N= MARRIAGE
+FIGHTS -1- RUN
+FIGHTS =N= BOSS_BATTLE
+AGAINST -1- BOSS
+AGAINST =N= BOSS_BATTLE
+IN_PARTY =M= BOSS_BATTLE
+IN_PARTY -N- ENCOUNTER
+DIED_IN -1- BOSS_BATTLE
+DIED_IN -N- ENCOUNTER
+WIPED_AT -1- LOCATION
+WIPED_AT -N- RUN
+WIPED_BY -1- BOSS
+WIPED_BY -N- RUN
+
+@endchen

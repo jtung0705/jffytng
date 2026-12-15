@@ -1,0 +1,93 @@
+erDiagram
+    LOCATION {
+        string location_id PK
+        string location_name
+        enum location_type
+    }
+    TYPE {
+        string type_name PK
+    }
+    SPECIES {
+        int species_id PK
+        string species_name
+        string type_1_name FK
+        string type_2_name FK
+        int evolution_line_id FK
+        int evolution_stage
+        boolean is_legendary
+    }
+    AVAILABILITY {
+        string location_id PK, FK
+        int species_id PK, FK
+        string method PK
+    }
+    BOSS {
+        int boss_no PK
+        string boss_name
+        string boss_role
+        int badge_no
+        string location_id FK
+        int ace_level
+    }
+    RUN {
+        int run_id PK
+        datetime start_time
+        datetime end_time
+        enum outcome
+        string wipe_location_id FK
+        int wipe_boss_no FK
+    }
+    ENCOUNTER {
+        int run_id PK, FK
+        string location_id PK, FK
+        int species_id FK
+        int current_species_id FK
+        enum catch_result
+        string nickname
+        enum gender
+        int level_met
+        enum death_cause
+        int died_in_boss_no FK
+        datetime died_at
+    }
+    MARRIAGE {
+        int marriage_id PK
+        int run_id FK
+        string partner_1_location_id FK
+        string partner_2_location_id FK
+        datetime wedding_date
+        enum status
+    }
+    BOSS_BATTLE {
+        int run_id PK, FK
+        int boss_no PK, FK
+        datetime fought_at
+        enum result
+    }
+    BATTLE_PARTY {
+        int run_id PK, FK
+        int boss_no PK, FK
+        string location_id PK, FK
+        int level_in_battle
+    }
+
+    TYPE ||..o{ SPECIES : "PRIMARY_TYPE"
+    TYPE |o..o{ SPECIES : "SECONDARY_TYPE"
+    SPECIES ||..o{ SPECIES : "IN_LINE"
+    LOCATION ||--o{ AVAILABILITY : "AVAILABLE_AT"
+    SPECIES ||--o{ AVAILABILITY : "AVAILABLE_AT"
+    LOCATION ||..o{ BOSS : "HELD_AT"
+    RUN ||--o{ ENCOUNTER : "RECORDS"
+    LOCATION ||..o{ ENCOUNTER : "AT"
+    SPECIES ||..o{ ENCOUNTER : "CAUGHT_AS"
+    SPECIES |o..o{ ENCOUNTER : "CURRENTLY"
+    RUN ||..o{ MARRIAGE : "HAS_MARRIAGE"
+    ENCOUNTER ||..o| MARRIAGE : "MARRIED_IN (partner 1)"
+    ENCOUNTER ||..o| MARRIAGE : "MARRIED_IN (partner 2)"
+    RUN ||--o{ BOSS_BATTLE : "FIGHTS"
+    BOSS ||..o{ BOSS_BATTLE : "AGAINST"
+    BOSS_BATTLE ||--|{ BATTLE_PARTY : "IN_PARTY"
+    ENCOUNTER ||--o{ BATTLE_PARTY : "IN_PARTY"
+    BOSS_BATTLE |o..o{ ENCOUNTER : "DIED_IN"
+    LOCATION |o..o{ RUN : "WIPED_AT"
+    BOSS |o..o{ RUN : "WIPED_BY"

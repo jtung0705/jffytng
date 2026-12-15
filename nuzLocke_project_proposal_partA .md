@@ -56,52 +56,54 @@ The purpose of this database is to store the content and result of each Nuzlocke
 
 | ID | Relationship | Business Rule | 
 |---|---|---|
-| 10 | HAS_TYPE | Each species must have one or two types. Each type must belong to one or more species. |
-| 11 | AVAILABLE_AT | Each location may have zero or more species available there. Each species may be available at zero or more locations. |
-| 12 | RECORDS | Each run may have zero or more encounters. Each encounter must belong to exactly one run. |
-| 13 | AT | Each location may have zero or more encounters. Each encounter must happen at exactly one location. |
-| 14 | CAUGHT_AS | Each species may be met in zero or more encounters. Each encounter must be exactly one species when it is met. |
-| 15 | CURRENTLY | Each species may be the current form of zero or more caught Pokemon. Each caught Pokemon must currently be exactly one species. |
-| 16 | MARRIED_IN | Each marriage must include exactly two Pokemon. Each Pokemon may be in at most one marriage. |
-| 17 | FIGHTS | Each run may have zero or more boss battles. Each boss battle must belong to exactly one run. |
-| 18 | AGAINST | Each boss may be fought in zero or more boss battles. Each boss battle must be against exactly one boss. |
-| 19 | IN_PARTY | Each boss battle must use one to three married couples (2, 4, or 6 Pokemon). Each Pokemon may be used in zero or more boss battles. |
-| 20 | DIED_IN | Every battle may kill zero or more Pokemon. Each Pokemon may die in at most one battle, whether its a encounter or not. |
-| 21 | WIPED_AT | Each location may be where zero or more runs were wiped. Each run may be wiped at no more than one location. |
-| 22 | WIPED_BY | Each boss may wipe zero or more runs. Each run may be wiped by no more than one boss. |
-| 23 | IN_LINE | Each species must belong to exactly one evolution line, named after its base form. Each base form may head one or more species in its line, including itself. |
-| 24 | HELD_AT | Each location may host zero or more bosses. Each boss must be fought at exactly one location. A character taht is fought more than once, such as the rival or Evil Boss, is recorded as a separate boss for each fight. |
+| 10 | HAS_TYPE | Each species must have one or two types. Each type must belong to one or more species. |\
+10|PRIMARY_TYPE|Each species must have exactly one primary type. Each type may be the primary type of zero or more species.
+11|SECONDARY_TYPE|Each species may have at most one secondary type, which must be different from its primary type. Each type may be the secondary type of zero or more species.
+| 12 | AVAILABLE_AT | Each location may have zero or more species available there. Each species may be available at zero or more locations. |
+| 13 | RECORDS | Each run may have zero or more encounters. Each encounter must belong to exactly one run. |
+| 14 | AT | Each location may have zero or more encounters. Each encounter must happen at exactly one location. |
+| 15 | CAUGHT_AS | Each species may be met in zero or more encounters. Each encounter must be exactly one species when it is met. |
+| 16 | CURRENTLY | Each species may be the current form of zero or more caught Pokemon. Each caught Pokemon must currently be exactly one species. |
+| 17 | MARRIED_IN | Each marriage must include exactly two Pokemon. Each Pokemon may be in at most one marriage. |
+| 18 | FIGHTS | Each run may have zero or more boss battles. Each boss battle must belong to exactly one run. |
+| 19 | AGAINST | Each boss may be fought in zero or more boss battles. Each boss battle must be against exactly one boss. |
+| 20 | IN_PARTY | Each boss battle must use one to three married couples (2, 4, or 6 Pokemon). Each Pokemon may be used in zero or more boss battles. |
+| 21 | DIED_IN | Every battle may kill zero or more Pokemon. Each Pokemon may die in at most one battle, whether its a encounter or not. Deaths outside bosses record cause and the time.| 
+| 22 | WIPED_AT | Each location may be where zero or more runs were wiped. Each run may be wiped at no more than one location. |
+| 23 | WIPED_BY | Each boss may wipe zero or more runs. Each run may be wiped by no more than one boss and only by a boss it fought in that run. |
+| 24 | IN_LINE | Each species must belong to exactly one evolution line, named after its base form. Each base form may head one or more species in its line, including itself. |
+| 25 | HELD_AT | Each location may host zero or more bosses. Each boss must be fought at exactly one location. A character taht is fought more than once, such as the rival or Evil Boss, is recorded as a separate boss for each fight. |
 
 
 #### 2.3 Constraint rules
 
 | ID | Business Rule | 
 |---|---|
-| 25 | **First-encounter rule:** A single run records only one encounter per location. |
-| 26 | Every caught Pokemon must have a nickname of 1 to 10 characters. Pokemon that were not caught have no nickname. |
-| 27 | Every caught Pokemon must have exactly one gender: Male, Female, or Genderless. |
-| 28 | A Pokemon's current species starts as the species it was caught as. It can only change by evolving, and it must stay in the same evolution line. |
-| 29 | A Pokemon that faints is dead and cannot be used in any battle after its death. Each death records exactly one cause: Boss Battle, Trainer, Wild, or Poison. |
-| 30 | A marriage is formed when two caught Pokemon from the same run are paired up. Both must be alive, and they must be Male & Female or Genderless & Genderless. |
-| 31 | If a Pokemon's partner dies, the surviving partner is widowed and cannot be used in battles after that battle. |
-| 32 | Each marriage has exactly one status: Married or Widowed. When either partner dies, the marriage becomes Widowed. |
-| 33 | Only Pokemon in a Married marriage may be used in a boss battle, and both partners must be in the same party. |
-| 34 | Gym Leaders must be challenged in order of their badge number. This would be 1-8.|
-| 35 | The Elite Four may be challenged only after all 8 badges are earned. They must be fought in their set order, followed by the Champion. |
-| 36 | Each boss is fought at most once per run. |
-| 37 | The Champion is the credits boss. A run is completed when the end credits roll after the Champion is defeated, and nothing after that is recorded for the run. |
-| 38 | A Wiped run must record the location where it was wiped. If the wipe happened in a boss battle, the run must also record that boss. Runs that were not wiped record neither. |
-| 39 | A location, species, or boss that has been used in a run cannot be deleted. |
+| 26 | **First-encounter rule:** A single run records only one encounter per location. |
+| 27 | Every caught Pokemon must have a nickname of 1 to 10 characters. Pokemon that were not caught have no nickname. |
+| 28 | Every caught Pokemon must have exactly one gender: Male, Female, or Genderless. |
+| 29 | A Pokemon's current species starts as the species it was caught as. It can only change by evolving, and it must stay in the same evolution line. |
+| 30 | A Pokemon that faints is dead and cannot be used in any battle after its death. Each death records exactly one cause: Boss Battle, Trainer, Wild, or Poison and when it happened (date and time). |
+| 31 | A marriage is formed when two caught Pokemon from the same run are paired up. Both must be alive, and they must be Male & Female or Genderless & Genderless. |
+| 32 | If a Pokemon's partner dies, the surviving partner is widowed and cannot be used in battles after that battle. |
+| 33 | Each marriage has exactly one status: Married or Widowed. When either partner dies, the marriage becomes Widowed. |
+| 34 | Only Pokemon in a Married marriage may be used in a boss battle, and both partners must be in the same party. |
+| 35 | Gym Leaders must be challenged in order of their badge number. This would be 1-8.|
+| 36 | The Elite Four may be challenged only after all 8 badges are earned. They must be fought in their set order, followed by the Champion. |
+| 37 | Each boss is fought at most once per run. |
+| 38 | The Champion is the credits boss. A run is completed when the end credits roll after the Champion is defeated, and nothing after that is recorded for the run. |
+| 39 | A Wiped run must record the location where it was wiped. If the wipe happened in a boss battle, the run must also record that boss. Runs that were not wiped record neither. |
+| 40 | A location, species, or boss that has been used in a run cannot be deleted. |
 
 
 #### 2.4 Derivation 
 
 | ID | Business Rule | 
 |---|---|
-| 40 | A run's death count is the number of its Pokemon that have died. |
-| 41 | A run's badges earned is the number of Gym Leader battles it won. |
-| 42 | A couple is "Happy Ever After" if both partners are alive and still married when the end credits roll. |
-| 43 | The win rate is the number of Won runs divided by the number of Won and Wiped runs. |
+| 41 | A run's death count is the number of its Pokemon that have died. |
+| 42 | A run's badges earned is the number of Gym Leader battles it won. |
+| 43 | A couple is "Happy Ever After" if both partners are alive and still married when the end credits roll. |
+| 44 | The win rate is the number of Won runs divided by the number of Won and Wiped runs. |
 
 
 ### 3 - 7. Entities, Relationships, Attributes and Domains, and Key constraints
@@ -216,6 +218,7 @@ The purpose of this database is to store the content and result of each Nuzlocke
 | DIED_IN | BOSS_BATTLE – ENCOUNTER | 1:N | Partial – Partial |
 | WIPED_AT | LOCATION – RUN | 1:N | Partial – Partial |
 | WIPED_BY | BOSS – RUN | 1:N | Partial – Partial |
+|HAS_MARRIAGE|RUN – MARRIAGE	|1:N|Partial – Total|
 
 NOTE: TYPE takes part in two different relationships with SPECIES: PRIMARY_TYPE records the species' first type, and SECONDARY_TYPE records its second type, if it has one. SPECIES takes part in two different relationships with ENCOUNTER: CAUGHT_AS records the species the Pokemon was met as, and CURRENTLY records the species it is now after evolving.
 
@@ -238,6 +241,4 @@ Game content (locations, types, species, availability, and bosses) comes from Po
 - Run data like nicknames or timestamps will be generated using the Faker library for Python (https://pypi.org/project/Faker/).
 
 ### Step II. Entity-Relationship Diagrams
-
-(Chen notation diagram goes here.)
-(Crow's Foot notation diagram goes here.) 
+![Crow's Foot ER diagram](<CROW FEET - mermaid.png>)
